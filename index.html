@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك المعرفة</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #274c8e 0%, #1c396d 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* الشاشة الرئيسية */
+    .logo-box {
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #f7a623, #eb8614);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 31px;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: #d6e2f8;
+      line-height: 1.5;
+    }
+    .stats-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 16px 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .stat-item {
+      flex: 1;
+    }
+    .stat-value {
+      font-size: 25px;
+      font-weight: 800;
+      color: #ffd166;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: #e2ebfa;
+    }
+    .divider {
+      width: 1px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* الأزرار العامة */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-play {
+      background: #22b55b;
+      box-shadow: 0 5px 0 #178742;
+    }
+    .btn-levels {
+      background: #2b8be6;
+      box-shadow: 0 5px 0 #1c65ad;
+    }
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+      padding: 12px;
+      margin-bottom: 0;
+    }
+
+    /* شريط علوي مشترك */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffd166;
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* شاشة اللعب */
+    .game-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .category-tag {
+      display: inline-block;
+      background: rgba(43, 139, 230, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e6f1ff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .visual-stage {
+      width: 100%;
+      height: 132px;
+      border-radius: 16px;
+      background: rgba(12, 26, 54, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .visual-stage svg {
+      max-width: 92%;
+      max-height: 112px;
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    .hint-box {
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: #ffe8a3;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .slots-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      min-height: 48px;
+      flex-wrap: wrap;
+    }
+    .letter-slot {
+      width: 44px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(15, 31, 61, 0.45);
+      border: 2px dashed rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffd166;
+    }
+    .letter-slot.filled {
+      border-style: solid;
+      border-color: #ffd166;
+      background: rgba(255, 209, 102, 0.18);
+      cursor: pointer;
+    }
+    .status-msg {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #d6e2f8;
+    }
+    .letters-pool {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .char-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f7a623, #eb8614);
+      box-shadow: 0 4px 0 #b96408;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .char-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .char-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+      box-shadow: none;
+    }
+    .game-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .sub-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .btn-hint {
+      background: #2b8be6;
+    }
+
+    /* شاشة قائمة المراحل */
+    .levels-panel {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 14px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .level-tile {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 4px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #2b8be6;
+      color: #ffffff;
+    }
+    .level-tile.current {
+      background: #22b55b;
+      outline: 2px solid #ffd166;
+    }
+    .level-tile.locked {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.45);
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container">
+    <!-- الشاشة الرئيسية -->
+    <section class="screen active" id="homeScreen">
+      <div class="logo-box" id="appLogo">أب</div>
+      <h1 id="appTitle">بنك المعرفة</h1>
+      <p class="subtitle">120 مرحلة لتنمية أفكارك ومهارات طفلك عبر تحدي الحروف</p>
+
+      <div class="stats-card" aria-label="إحصائيات التقدم">
+        <div class="stat-item">
+          <div class="stat-value" id="currentLevel">1</div>
+          <div class="stat-label">المرحلة الحالية</div>
+        </div>
+        <div class="divider"></div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalScore">0</div>
+          <div class="stat-label">مجموع النقاط</div>
+        </div>
+      </div>
+
+      <button class="btn btn-play" id="playBtn">ابدأ اللعب ▶</button>
+      <button class="btn btn-levels" id="levelsBtn">قائمة المراحل (120) 📋</button>
+      <button class="btn btn-reset" id="resetBtn">إعادة ضبط التقدم ↺</button>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section class="screen" id="gameScreen">
+      <div class="top-bar">
+        <button class="icon-btn" id="backHomeFromGameBtn">← الرئيسية</button>
+        <div class="pill-badge" id="gameLevelBadge">المرحلة 1</div>
+        <div class="pill-badge" id="gameScoreBadge">نقاط: 0</div>
+      </div>
+
+      <div class="game-card">
+        <div class="category-tag" id="categoryTag">الفئة</div>
+        <div class="visual-stage" id="visualStage"></div>
+        <div class="hint-box" id="wordHint">التلميح يظهر هنا</div>
+        <div class="slots-row" id="slotsRow"></div>
+        <div class="status-msg" id="statusMsg">اختر الحروف بالترتيب لتكوين الكلمة</div>
+        <div class="letters-pool" id="lettersPool"></div>
+      </div>
+
+      <div class="game-actions">
+        <button class="sub-btn btn-clear" id="clearWordBtn">مسح المحاولة ⌫</button>
+        <button class="sub-btn btn-hint" id="revealLetterBtn">كشف حرف (-20 نقطة)</button>
+      </div>
+    </section>
+
+    <!-- شاشة قائمة المراحل -->
+    <section class="screen" id="levelsScreen">
+      <div class="top-bar">
+        <button class="icon-btn" id="backHomeFromLevelsBtn">← الرئيسية</button>
+        <div class="pill-badge">المراحل (1 - 120)</div>
+        <div class="pill-badge" id="levelsMaxBadge">المتاح: 1/120</div>
+      </div>
+
+      <div class="levels-panel">
+        <div class="levels-grid" id="levelsGrid"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const TOTAL_LEVELS = 120;
+    const STORAGE_KEY = "bank_al_maarifah_state_v3";
+    const defaultState = { currentLevel: 1, maxUnlocked: 1, score: 0 };
+
+    const svgArt = {
+      flag: (a, b, c, mode = "v") => {
+        if (mode === "h") return `<svg viewBox="0 0 180 110" width="170" height="104"><rect y="0" width="180" height="37" fill="${a}"/><rect y="37" width="180" height="36" fill="${b}"/><rect y="73" width="180" height="37" fill="${c}"/></svg>`;
+        if (mode === "circle") return `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="${a}"/><circle cx="90" cy="55" r="28" fill="${b}"/></svg>`;
+        if (mode === "cross") return `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="${a}"/><rect x="52" y="0" width="18" height="110" fill="${b}"/><rect x="0" y="46" width="180" height="18" fill="${b}"/></svg>`;
+        return `<svg viewBox="0 0 180 110" width="170" height="104"><rect x="0" y="0" width="60" height="110" fill="${a}"/><rect x="60" y="0" width="60" height="110" fill="${b}"/><rect x="120" y="0" width="60" height="110" fill="${c}"/></svg>`;
+      },
+      building: (roof, wall, door) => `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="#162b4d"/><rect y="88" width="180" height="22" fill="#294878"/><polygon points="90,14 42,46 138,46" fill="${roof}"/><rect x="52" y="46" width="76" height="42" fill="${wall}"/><rect x="80" y="62" width="20" height="26" rx="3" fill="${door}"/></svg>`,
+      statue: (body, glow) => `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="#1a3158"/><rect x="58" y="78" width="64" height="22" rx="4" fill="#64748b"/><circle cx="90" cy="36" r="11" fill="${body}"/><rect x="78" y="49" width="24" height="29" rx="5" fill="${body}"/><circle cx="122" cy="24" r="6" fill="${glow}"/><line x1="104" y1="54" x2="122" y2="29" stroke="${glow}" stroke-width="3"/></svg>`,
+      player: (badge, color) => `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="#162d50"/><circle cx="90" cy="55" r="34" fill="${color}" opacity="0.28" stroke="#ffd166" stroke-width="3"/><text x="90" y="67" text-anchor="middle" fill="#ffd166" font-size="30" font-weight="900">${badge}</text></svg>`,
+      idea: (color) => `<svg viewBox="0 0 180 110" width="170" height="104"><rect width="180" height="110" fill="#183056"/><circle cx="90" cy="46" r="22" fill="${color}"/><rect x="81" y="68" width="18" height="12" rx="3" fill="#e2e8f0"/></svg>`
+    };
+
+    const seedsPart1 = [
+      // 1 - 20: أعلام دول
+      { category: "علم دولة", word: "السويد", hint: "موطن إيكيا وأشهر ألعاب البناء والموسيقى السويدية", extra: ["م", "ر", "ب"], svg: svgArt.flag("#006aa7", "#fecc00", "", "cross") },
+      { category: "علم دولة", word: "اليابان", hint: "تشتهر بالقطارات فائقة السرعة والروبوتات والرسوم المتحركة", extra: ["م", "ل", "س"], svg: svgArt.flag("#ffffff", "#d92b2b", "", "circle") },
+      { category: "علم دولة", word: "فرنسا", hint: "تشتهر ببرج إيفل ومتحف اللوفر وعاصمة الموضة", extra: ["خ", "ن", "م"], svg: svgArt.flag("#1d4ed8", "#ffffff", "#dc2626", "v") },
+      { category: "علم دولة", word: "البرازيل", hint: "الأكثر تتويجاً بكأس العالم وموطن بيليه ونيمار", extra: ["م", "ر", "ن"], svg: svgArt.flag("#15803d", "#facc15", "", "circle") },
+      { category: "علم دولة", word: "الأرجنتين", hint: "تشتهر بأسطورة كرة القدم ميسي ومارادونا والتانغو", extra: ["م", "س", "ب"], svg: svgArt.flag("#38bdf8", "#ffffff", "#38bdf8", "h") },
+      { category: "علم دولة", word: "إيطاليا", hint: "تشتهر ببرج بيزا المائل والبيتزا والكولوسيوم", extra: ["ن", "م", "ر"], svg: svgArt.flag("#16a34a", "#ffffff", "#dc2626", "v") },
+      { category: "علم دولة", word: "إسبانيا", hint: "تشتهر برياضة التنس والبطولات العالمية والملاعب الكبرى", extra: ["م", "ل", "ك"], svg: svgArt.flag("#dc2626", "#facc15", "#dc2626", "h") },
+      { category: "علم دولة", word: "ألمانيا", hint: "تشتهر بصناعة السيارات الفاخرة والهندسة الدقيقة", extra: ["س", "ن", "ب"], svg: svgArt.flag("#111827", "#dc2626", "#facc15", "h") },
+      { category: "علم دولة", word: "المغرب", hint: "تشتهر بصومعة الكتبية والضيافة والمنتخب المونديالي", extra: ["س", "ل", "ن"], svg: svgArt.flag("#dc2626", "#16a34a", "", "circle") },
+      { category: "علم دولة", word: "مصر", hint: "موطن الأهرامات ونهر النيل وحضارة الفراعنة العريقة", extra: ["ل", "ن", "ك"], svg: svgArt.flag("#dc2626", "#ffffff", "#111827", "h") },
+      { category: "علم دولة", word: "السعودية", hint: "تشتهر بالحرمين الشريفين والصحراء الواسعة والضيافة", extra: ["م", "ل", "ر"], svg: svgArt.flag("#15803d", "#ffffff", "", "circle") },
+      { category: "علم دولة", word: "تركيا", hint: "تجمع بين آسيا وأوروبا وتشتهر بمضيق البوسفور والحلويات", extra: ["م", "س", "ل"], svg: svgArt.flag("#dc2626", "#ffffff", "", "circle") },
+      { category: "علم دولة", word: "كندا", hint: "تشتهر بأوراق القيقب والبحيرات والغابات الواسعة", extra: ["م", "س", "ر"], svg: svgArt.flag("#dc2626", "#ffffff", "#dc2626", "v") },
+      { category: "علم دولة", word: "البرتغال", hint: "تشتهر بالملاحين القدماء وأشهر هدافي كرة القدم الحديثة", extra: ["م", "س", "ن"], svg: svgArt.flag("#16a34a", "#dc2626", "", "circle") },
+      { category: "علم دولة", word: "هولندا", hint: "تشتهر بطواحين الهواء وزهور التوليب والقنوات المائية", extra: ["م", "س", "ر"], svg: svgArt.flag("#dc2626", "#ffffff", "#1d4ed8", "h") },
+      { category: "علم دولة", word: "سويسرا", hint: "تشتهر بجبال الألب والساعات الدقيقة والطبيعة الهادئة", extra: ["م", "ل", "ن"], svg: svgArt.flag("#dc2626", "#ffffff", "", "cross") },
+      { category: "علم دولة", word: "النرويج", hint: "تشتهر بالمضايق البحرية والرياضات الشتوية والطبيعة الجبلية", extra: ["م", "س", "ل"], svg: svgArt.flag("#dc2626", "#ffffff", "#1d4ed8", "cross") },
+      { category: "علم دولة", word: "أستراليا", hint: "قارة ودولة تشتهر بحيوان الكنغر والشعاب المرجانية", extra: ["م", "س", "ن"], svg: svgArt.flag("#1e3a8a", "#ffffff", "#dc2626", "cross") },
+      { category: "علم دولة", word: "الهند", hint: "تشتهر بتاج محل والتوابل والسينما والمهرجانات الملونة", extra: ["م", "س", "ل"], svg: svgArt.flag("#f97316", "#ffffff", "#16a34a", "h") },
+      { category: "علم دولة", word: "الجزائر", hint: "أكبر دولة عربية مساحة وتشتهر بالصحراء الكبرى", extra: ["م", "س", "ب"], svg: svgArt.flag("#16a34a", "#ffffff", "#dc2626", "v") },
+
+      // 21 - 40: بنايات ومعالم مشهورة
+      { category: "بناية شهيرة", word: "أهرامات", hint: "مقابر ملكية قديمة وتُعد من أشهر معالم الجيزة ومصر", extra: ["ك", "ل", "ن"], svg: svgArt.building("#f59e0b", "#eab308", "#78350f") },
+      { category: "بناية شهيرة", word: "منارة", hint: "برج يهدي السفن ليلاً في عرض البحر بنوره", extra: ["ك", "ل", "ب"], svg: svgArt.building("#ef4444", "#ffffff", "#0284c7") },
+      { category: "بناية شهيرة", word: "مكتبة", hint: "صرح يجمع الكتب والمراجع لتنمية القراءة والبحث", extra: ["ص", "د", "ن"], svg: svgArt.building("#0ea5e9", "#f0f9ff", "#0369a1") },
+      { category: "بناية شهيرة", word: "ملعب", hint: "ساحة رياضية كبرى تقام فيها المباريات والبطولات", extra: ["ك", "ن", "ر"], svg: svgArt.building("#22c55e", "#dcfce7", "#15803d") },
+      { category: "بناية شهيرة", word: "مطار", hint: "منشأة تقلع وتهبط منها الطائرات لربط المدن والدول", extra: ["ك", "ل", "س"], svg: svgArt.building("#3b82f6", "#eff6ff", "#1d4ed8") },
+      { category: "بناية شهيرة", word: "جسر", hint: "بناء يربط ضفتي نهر أو طريقين لتسهيل العبور", extra: ["م", "ن", "ك"], svg: svgArt.building("#f97316", "#fff7ed", "#c2410c") },
+      { category: "بناية شهيرة", word: "قلعة", hint: "حصن منيع مرتفع بُني لحماية المدن والدفاع عنها", extra: ["م", "س", "ب"], svg: svgArt.building("#a855f7", "#faf5ff", "#6b21a8") },
+      { category: "بناية شهيرة", word: "مرصد", hint: "منشأة علمية مزودة بالتلسكوبات لدراسة النجوم والكواكب", extra: ["ك", "ل", "ن"], svg: svgArt.building("#14b8a6", "#f0fdfa", "#0f766e") },
+      { category: "بناية شهيرة", word: "جامعة", hint: "مؤسسة تعليمية عليا تضم كليات وتخرّج الباحثين", extra: ["س", "ن", "ر"], svg: svgArt.building("#eab308", "#fefce8", "#a16207") },
+      { category: "بناية شهيرة", word: "مشفى", hint: "مركز صحي يُعنى بعلاج المرضى وتقديم الرعاية الطبية", extra: ["ل", "ن", "ك"], svg: svgArt.building("#ec4899", "#fdf2f8", "#be185d") },
+      { category: "بناية شهيرة", word: "سوق", hint: "مكان يتبادل فيه الناس السلع والحرف والمنتجات", extra: ["م", "ل", "ن"], svg: svgArt.building("#f59e0b", "#fffbeb", "#b45309") },
+      { category: "بناية شهيرة", word: "ميناء", hint: "نقطة رسو السفن على الساحل لتفريغ البضائع", extra: ["ك", "ل", "س"], svg: svgArt.building("#06b6d4", "#ecfeff", "#0e7490") },
+      { category: "بناية شهيرة", word: "معبد", hint: "بناء تاريخي قديم ارتبط بالحضارات السابقة", extra: ["ك", "ل", "ن"], svg: svgArt.building("#fbbf24", "#fef9c3", "#a16207") },
+      { category: "بناية شهيرة", word: "فندق", hint: "مكان إقامة مؤقت يقدّم خدمات الضيافة للمسافرين", extra: ["م", "س", "ل"], svg: svgArt.building("#34d399", "#d1fae5", "#065f46") },
+      { category: "بناية شهيرة", word: "مسرح", hint: "مكان تُعرض فيه التمثيليات والفقرات أمام الجمهور", extra: ["ك", "ل", "ن"], svg: svgArt.building("#f43f5e", "#ffe4e6", "#9f1239") },
+      { category: "بناية شهيرة", word: "استاد", hint: "منشأة رياضية ضخمة ذات مدرجات واسعة للألعاب الكبرى", extra: ["م", "ن", "ل"], svg: svgArt.building("#2dd4bf", "#ccfbf1", "#115e59") },
+      { category: "بناية شهيرة", word: "نفق", hint: "ممر محفور تحت الأرض أو الجبال لتمرير الطرق", extra: ["م", "س", "ل"], svg: svgArt.building("#94a3b8", "#f1f5f9", "#334155") },
+      { category: "بناية شهيرة", word: "برج", hint: "بناء شاهق يرتفع عالياً لمراقبة الأفق أو إبراز المدينة", extra: ["م", "س", "ق"], svg: svgArt.building("#38bdf8", "#e2e8f0", "#f59e0b") },
+      { category: "بناية شهيرة", word: "قصر", hint: "مقر فخم وكبير كان يسكنه الملوك والحكام", extra: ["م", "ن", "ب"], svg: svgArt.building("#facc15", "#fef3c7", "#b45309") },
+      { category: "بناية شهيرة", word: "مسجد", hint: "مكان العبادة والصلاة وتتميز عمارته بالقباب والمآذن", extra: ["ل", "ر", "ن"], svg: svgArt.building("#10b981", "#ecfdf5", "#047857") },
+
+      // 41 - 60: تماثيل ورموز مشهورة
+      { category: "تمثال مشهور", word: "الحرية", hint: "تمثال شهير في نيويورك يرفع الشعلة وأهدته فرنسا لأمريكا", extra: ["م", "س", "ن"], svg: svgArt.statue("#2dd4bf", "#fde047") },
+      { category: "تمثال مشهور", word: "أبوالهول", hint: "معلم فرعوني شهير بجسم أسد ورأس إنسان في الجيزة", extra: ["م", "ن", "ر"], svg: svgArt.statue("#eab308", "#fef08a") },
+      { category: "تمثال مشهور", word: "شعلة", hint: "نار مشتعلة تُرفع رمزاً للأمل أو انطلاق المنافسات", extra: ["م", "ن", "ك"], svg: svgArt.statue("#f97316", "#fde047") },
+      { category: "تمثال مشهور", word: "ميدالية", hint: "قطعة معدنية تُمنح للفائزين بالمراكز الأولى في البطولات", extra: ["ك", "ن", "س"], svg: svgArt.statue("#facc15", "#fef08a") },
+      { category: "تمثال مشهور", word: "تمثال", hint: "مجسم منحوت يخلّد شخصية أو فكرة تاريخية أو فنية", extra: ["ك", "ن", "س"], svg: svgArt.statue("#cbd5e1", "#fbbf24") },
+      { category: "تمثال مشهور", word: "نصب", hint: "معلم يقام لإحياء ذكرى حدث مهم أو شخصية بارزة", extra: ["م", "ل", "ك"], svg: svgArt.statue("#94a3b8", "#38bdf8") },
+      { category: "تمثال مشهور", word: "تاج", hint: "رمز للملك والسيادة يُوضع على الرأس في المناسبات", extra: ["م", "ل", "س"], svg: svgArt.statue("#facc15", "#fef9c3") },
+      { category: "تمثال مشهور", word: "صولجان", hint: "عصا رمزية يحملها الملوك قديماً دلالة على السلطة", extra: ["م", "س", "ب"], svg: svgArt.statue("#fbbf24", "#fde68a") },
+      { category: "تمثال مشهور", word: "درع", hint: "وسيلة حماية تاريخية وتُستخدم كشعار للبطولة", extra: ["م", "ل", "س"], svg: svgArt.statue("#38bdf8", "#bae6fd") },
+      { category: "تمثال مشهور", word: "سيف", hint: "أداة قتال تاريخية مشهورة في التراث العربي والعالمي", extra: ["م", "ل", "ن"], svg: svgArt.statue("#e2e8f0", "#f8fafc") },
+      { category: "تمثال مشهور", word: "خوذة", hint: "غطاء واقٍ للرأس يرتديه الجنود والفرسان أو الدراجون", extra: ["م", "ل", "س"], svg: svgArt.statue("#64748b", "#cbd5e1") },
+      { category: "تمثال مشهور", word: "كأس", hint: "جائزة كبرى تُرفع عالياً عند الفوز بالبطولات الرياضية", extra: ["م", "ل", "ن"], svg: svgArt.statue("#fbbf24", "#fde047") },
+      { category: "تمثال مشهور", word: "حمامة", hint: "طائر يُضرب به المثل في السلام والود والصفاء", extra: ["ك", "ل", "ن"], svg: svgArt.statue("#f8fafc", "#38bdf8") },
+      { category: "تمثال مشهور", word: "نسر", hint: "طائر جارح قوي البصر يُعرف بالشموخ والتحليق العالي", extra: ["م", "ل", "ك"], svg: svgArt.statue("#d97706", "#fbbf24") },
+      { category: "تمثال مشهور", word: "صقر", hint: "طائر مشهور في التراث العربي بسرعة انقضاضه", extra: ["م", "ل", "ن"], svg: svgArt.statue("#b45309", "#fde047") },
+      { category: "تمثال مشهور", word: "أسد", hint: "من أشهر الحيوانات التي تُنحت تماثيلها رمزاً للقوة", extra: ["م", "ن", "ك"], svg: svgArt.statue("#f59e0b", "#fef08a") },
+      { category: "تمثال مشهور", word: "فيل", hint: "أضخم حيوان بري يُعرف بذاكرته القوية وخرطومه الطويل", extra: ["م", "ن", "ل"], svg: svgArt.statue("#9ca3af", "#e5e7eb") },
+      { category: "تمثال مشهور", word: "حصان", hint: "مرافق الإنسان في السباقات ويُعرف بالسرعة والجمال", extra: ["م", "د", "ل"], svg: svgArt.statue("#a16207", "#fde68a") },
+      { category: "تمثال مشهور", word: "دلفين", hint: "حيوان بحري ذكي وودود يقفز فوق الأمواج ويحب اللعب", extra: ["م", "س", "ر"], svg: svgArt.statue("#38bdf8", "#bae6fd") },
+      { category: "تمثال مشهور", word: "فراشة", hint: "حشرة رقيقة ذات ألوان زاهية تمر بمراحل تحول مدهشة", extra: ["ك", "ل", "ن"], svg: svgArt.statue("#f472b6", "#fbcfe8") }
+    ];
+    const seedsPart2 = [
+      // 61 - 90: لاعبون وأساطير ومصطلحات رياضية
+      { category: "لاعب وأسطورة", word: "ميسي", hint: "نجم كرة قدم أرجنتيني اشتهر برقم 10 وتوج بكأس العالم", extra: ["ن", "ل", "ر"], svg: svgArt.player("10", "#38bdf8") },
+      { category: "لاعب وأسطورة", word: "رونالدو", hint: "هداف تاريخي معروف بقفزاته واحتفاله الشهير ورقم 7", extra: ["م", "س", "ب"], svg: svgArt.player("7", "#f59e0b") },
+      { category: "لاعب وأسطورة", word: "صلاح", hint: "نجم كرة قدم مصري شهير بسرعته وأهدافه في إنجلترا", extra: ["م", "ن", "ك"], svg: svgArt.player("11", "#ef4444") },
+      { category: "لاعب وأسطورة", word: "مبابي", hint: "لاعب فرنسي معروف بسرعته الفائقة وتألقه في كأس العالم", extra: ["س", "ن", "ل"], svg: svgArt.player("10", "#1d4ed8") },
+      { category: "لاعب وأسطورة", word: "نيمار", hint: "لاعب برازيلي يُعرف بمهاراته الاستعراضية ومراوغاته السريعة", extra: ["س", "ل", "ب"], svg: svgArt.player("10", "#facc15") },
+      { category: "لاعب وأسطورة", word: "حكيمي", hint: "ظهير أيمن مغربي مشهور بانطلاقاته السريعة ومساهماته الهجومية", extra: ["س", "ن", "ل"], svg: svgArt.player("2", "#dc2626") },
+      { category: "لاعب وأسطورة", word: "بولت", hint: "عدّاء جامايكي يُلقب بأسرع رجل في التاريخ بسباقات السرعة", extra: ["م", "س", "ن"], svg: svgArt.player("100", "#10b981") },
+      { category: "لاعب وأسطورة", word: "جوردان", hint: "أسطورة كرة السلة الأمريكية وأحد أشهر الرياضيين في التاريخ", extra: ["س", "م", "ل"], svg: svgArt.player("23", "#f97316") },
+      { category: "لاعب وأسطورة", word: "بيليه", hint: "أسطورة برازيلية قديمة تُوّج بكأس العالم ثلاث مرات", extra: ["م", "ن", "س"], svg: svgArt.player("10", "#22c55e") },
+      { category: "لاعب وأسطورة", word: "مارادونا", hint: "نجم أرجنتيني لا يُنسى في تاريخ كرة القدم ومونديال 1986", extra: ["س", "ل", "ب"], svg: svgArt.player("10", "#60a5fa") },
+      { category: "لاعب وأسطورة", word: "زيدان", hint: "لاعب ومدرب فرنسي اشتهر بلمساته الفنية وأهدافه الحاسمة", extra: ["م", "س", "ب"], svg: svgArt.player("10", "#3b82f6") },
+      { category: "لاعب وأسطورة", word: "مودريتش", hint: "صانع ألعاب كرواتي متوج بالكرة الذهبية ويتمتع برؤية رائعة", extra: ["س", "ن", "ب"], svg: svgArt.player("10", "#a855f7") },
+      { category: "لاعب وأسطورة", word: "بنزيما", hint: "مهاجم فرنسي متوج بالكرة الذهبية واشتهر بحسه التهديفي", extra: ["س", "ل", "ن"], svg: svgArt.player("9", "#eab308") },
+      { category: "لاعب وأسطورة", word: "هالاند", hint: "مهاجم نرويجي معروف بقوته البدنية وكثرة أهدافه", extra: ["س", "م", "ن"], svg: svgArt.player("9", "#38bdf8") },
+      { category: "لاعب وأسطورة", word: "فيدرر", hint: "لاعب تنس سويسري أسطوري اشتهر بأناقة اللعب والألقاب", extra: ["س", "م", "ن"], svg: svgArt.player("1", "#ef4444") },
+      { category: "لاعب وأسطورة", word: "نادال", hint: "بطل تنس إسباني شهير بتفوقه الكبير على الملاعب الترابية", extra: ["س", "م", "ل"], svg: svgArt.player("1", "#f59e0b") },
+      { category: "لاعب وأسطورة", word: "ملاكم", hint: "رياضي يتنافس في حلبة باستخدام القفازات والرشاقة", extra: ["س", "ن", "ل"], svg: svgArt.player("KO", "#ef4444") },
+      { category: "لاعب وأسطورة", word: "سباح", hint: "رياضي يتنافس في الماء بالسرعة والتحمل وتنوع الأساليب", extra: ["م", "ن", "ل"], svg: svgArt.player("SWIM", "#0ea5e9") },
+      { category: "لاعب وأسطورة", word: "حارس", hint: "اللاعب الذي يحمي المرمى ويتصدى للتسديدات ببراعة", extra: ["م", "ن", "ل"], svg: svgArt.player("1", "#22c55e") },
+      { category: "لاعب وأسطورة", word: "مدرب", hint: "يقود الفريق ويضع الخطط ويوجّه اللاعبين داخل وخارج الملعب", extra: ["س", "ن", "ل"], svg: svgArt.player("PRO", "#facc15") },
+      { category: "لاعب وأسطورة", word: "حكم", hint: "يدير المباراة ويشرف على تطبيق القوانين بعدالة ونزاهة", extra: ["م", "ل", "س"], svg: svgArt.player("VAR", "#e2e8f0") },
+      { category: "لاعب وأسطورة", word: "جمهور", hint: "المشجعون الذين يمنحون الملعب حماساً وتشجيعاً مستمراً", extra: ["س", "ن", "ل"], svg: svgArt.player("FANS", "#38bdf8") },
+      { category: "لاعب وأسطورة", word: "بطولة", hint: "منافسة رياضية يتبارى فيها المشاركون لنيل اللقب", extra: ["س", "ن", "ل"], svg: svgArt.player("CUP", "#fbbf24") },
+      { category: "لاعب وأسطورة", word: "هدف", hint: "اللحظة الأكثر إثارة في كرة القدم عندما تهتز الشباك", extra: ["م", "ل", "س"], svg: svgArt.player("GOAL", "#22c55e") },
+      { category: "لاعب وأسطورة", word: "تمريرة", hint: "نقل الكرة بدقة بين لاعبي الفريق لفتح المساحات", extra: ["س", "ن", "ك"], svg: svgArt.player("PASS", "#38bdf8") },
+      { category: "لاعب وأسطورة", word: "تسديدة", hint: "تصويب الكرة بقوة أو دقة نحو المرمى أو الهدف", extra: ["م", "ن", "ل"], svg: svgArt.player("SHOT", "#f97316") },
+      { category: "لاعب وأسطورة", word: "ركلة", hint: "ضربة بالقدم تُنفذ في اللعب أو في ركلات الترجيح", extra: ["م", "ن", "س"], svg: svgArt.player("PEN", "#eab308") },
+      { category: "لاعب وأسطورة", word: "منافسة", hint: "سعي متبادل للفوز وتحقيق أفضل أداء ضمن قواعد محددة", extra: ["ل", "س", "ك"], svg: svgArt.player("VS", "#ef4444") },
+      { category: "لاعب وأسطورة", word: "فوز", hint: "تحقيق التفوق أو الصدارة في مباراة أو تحدٍ", extra: ["م", "ل", "س"], svg: svgArt.player("WIN", "#22c55e") },
+      { category: "لاعب وأسطورة", word: "إصرار", hint: "الثبات على الهدف وعدم التراجع عند مواجهة الصعاب", extra: ["م", "ل", "س"], svg: svgArt.player("GO", "#a855f7") },
+
+      // 91 - 120: تنمية الأفكار والمهارات الذهنية والعلوم
+      { category: "تنمية الأفكار", word: "ابتكار", hint: "القدرة على توليد فكرة جديدة ومفيدة لم تكن موجودة", extra: ["ل", "س", "م"], svg: svgArt.idea("#facc15") },
+      { category: "تنمية الأفكار", word: "اكتشاف", hint: "الوصول إلى معلومة أو مكان جديد بالبحث والملاحظة", extra: ["ن", "ر", "ب"], svg: svgArt.idea("#38bdf8") },
+      { category: "تنمية الأفكار", word: "مغامرة", hint: "تجربة مشوقة تستكشف فيها المجهول وتتعلم منها", extra: ["ل", "س", "ك"], svg: svgArt.idea("#f97316") },
+      { category: "تنمية الأفكار", word: "ذكاء", hint: "سرعة الفهم وحل المشكلات بمرونة ووعي", extra: ["ل", "ن", "س"], svg: svgArt.idea("#a855f7") },
+      { category: "تنمية الأفكار", word: "تفكير", hint: "إعمال العقل والتأمل والمقارنة للوصول إلى قرار سليم", extra: ["س", "ن", "م"], svg: svgArt.idea("#22c55e") },
+      { category: "تنمية الأفكار", word: "تركيز", hint: "توجيه الانتباه الكامل نحو مهمة واحدة دون تشتت", extra: ["م", "ل", "ن"], svg: svgArt.idea("#eab308") },
+      { category: "تنمية الأفكار", word: "ذاكرة", hint: "القدرة على حفظ المعلومات واسترجاعها عند الحاجة", extra: ["م", "ل", "س"], svg: svgArt.idea("#06b6d4") },
+      { category: "تنمية الأفكار", word: "خيال", hint: "القدرة على تصور صور وأفكار جديدة تساعد في الإبداع والتعلم", extra: ["م", "ل", "س"], svg: svgArt.idea("#ec4899") },
+      { category: "تنمية الأفكار", word: "فضول", hint: "الرغبة المستمرة في السؤال والمعرفة واستكشاف الأشياء", extra: ["م", "ن", "س"], svg: svgArt.idea("#f59e0b") },
+      { category: "تنمية الأفكار", word: "مهارة", hint: "إتقان أداء عمل معين بدقة وسرعة بفضل التدريب", extra: ["ل", "ن", "س"], svg: svgArt.idea("#10b981") },
+      { category: "تنمية الأفكار", word: "تعاون", hint: "العمل مع الآخرين بروح الفريق لتحقيق هدف مشترك", extra: ["ب", "م", "ل"], svg: svgArt.idea("#3b82f6") },
+      { category: "تنمية الأفكار", word: "إرادة", hint: "العزيمة القوية والتصميم على متابعة الطريق رغم الصعاب", extra: ["م", "ل", "س"], svg: svgArt.idea("#ef4444") },
+      { category: "تنمية الأفكار", word: "صبر", hint: "التحمل والثبات وعدم الاستعجال حتى تتحقق النتائج", extra: ["م", "ل", "ن"], svg: svgArt.idea("#84cc16") },
+      { category: "تنمية الأفكار", word: "طموح", hint: "تطلع مستمر نحو الأفضل وتطوير الذات والوصول لأهداف عالية", extra: ["م", "ل", "س"], svg: svgArt.idea("#fbbf24") },
+      { category: "تنمية الأفكار", word: "منطق", hint: "أسلوب تفكير منظم يربط المقدمات بالنتائج بشكل سليم", extra: ["س", "ل", "ن"], svg: svgArt.idea("#6366f1") },
+      { category: "تنمية الأفكار", word: "تحليل", hint: "تفكيك الفكرة أو المشكلة إلى أجزاء صغيرة لفهمها بوضوح", extra: ["م", "س", "ن"], svg: svgArt.idea("#14b8a6") },
+      { category: "تنمية الأفكار", word: "استنتاج", hint: "الوصول إلى خلاصة أو نتيجة بناءً على معطيات وأدلة", extra: ["م", "ل", "ب"], svg: svgArt.idea("#f97316") },
+      { category: "تنمية الأفكار", word: "ملاحظة", hint: "الانتباه للتفاصيل الدقيقة حولنا لاستخلاص الدروس", extra: ["س", "ن", "ل"], svg: svgArt.idea("#38bdf8") },
+      { category: "تنمية الأفكار", word: "تجربة", hint: "اختبار فكرة عملياً لمعرفة نتيجتها وتعلّم شيء جديد منها", extra: ["م", "ل", "س"], svg: svgArt.idea("#a855f7") },
+      { category: "تنمية الأفكار", word: "تخطيط", hint: "ترتيب الخطوات مسبقاً وتحديد الهدف والوقت قبل البدء", extra: ["م", "س", "ن"], svg: svgArt.idea("#22c55e") },
+      { category: "تنمية الأفكار", word: "تنظيم", hint: "ترتيب الأفكار والوقت والأدوات ليسهل العمل ويزيد الإنتاج", extra: ["م", "ل", "س"], svg: svgArt.idea("#eab308") },
+      { category: "تنمية الأفكار", word: "إنجاز", hint: "إتمام مهمة أو هدف بنجاح يبعث على الفخر والثقة", extra: ["م", "ل", "س"], svg: svgArt.idea("#10b981") },
+      { category: "تنمية الأفكار", word: "معرفة", hint: "حصيلة المعلومات والفهم التي يكتسبها الإنسان عبر حياته", extra: ["ل", "س", "ن"], svg: svgArt.idea("#fde047") },
+      { category: "تنمية الأفكار", word: "حكمة", hint: "وضع المعرفة في موضعها الصحيح وحسن التصرف في المواقف", extra: ["م", "ل", "س"], svg: svgArt.idea("#facc15") },
+      { category: "تنمية الأفكار", word: "قراءة", hint: "مفتاح المعرفة وتنمية اللغة وتوسيع آفاق الفكر", extra: ["م", "ل", "س"], svg: svgArt.idea("#0ea5e9") },
+      { category: "تنمية الأفكار", word: "كتابة", hint: "تدوين الأفكار والخواطر والمعلومات لتبقى واضحة وموثقة", extra: ["م", "ل", "س"], svg: svgArt.idea("#ec4899") },
+      { category: "تنمية الأفكار", word: "بحث", hint: "التقصي المنظم عن الحقيقة والمعلومة من مصادر موثوقة", extra: ["م", "ل", "ن"], svg: svgArt.idea("#3b82f6") },
+      { category: "تنمية الأفكار", word: "سؤال", hint: "بداية كل معرفة جديدة يفتح باب الفهم والاستكشاف", extra: ["م", "ن", "ر"], svg: svgArt.idea("#f59e0b") },
+      { category: "تنمية الأفكار", word: "حلول", hint: "أفكار عملية ومبتكرة لتجاوز العقبات والمشكلات", extra: ["م", "ن", "س"], svg: svgArt.idea("#22c55e") },
+      { category: "تنمية الأفكار", word: "إبداع", hint: "مزج الخيال بالمعرفة لإنتاج شيء أصيل ومفيد", extra: ["م", "ل", "س"], svg: svgArt.idea("#a855f7") }
+    ];
+
+    const allSeeds = [...seedsPart1, ...seedsPart2];
+
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const stages120 = allSeeds.slice(0, TOTAL_LEVELS).map((item, idx) => ({
+      levelNumber: idx + 1,
+      ...item,
+      reward: 100
+    }));
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const maxUnlocked = Math.min(Math.max(Number(s?.maxUnlocked) || defaultState.maxUnlocked, 1), TOTAL_LEVELS);
+        const currentLevel = Math.min(Math.max(Number(s?.currentLevel) || defaultState.currentLevel, 1), maxUnlocked);
+        const score = Math.max(Number(s?.score) || defaultState.score, 0);
+        return { currentLevel, maxUnlocked, score };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+    let currentPuzzle = null;
+    let slotsState = [];
+    let isLocked = false;
+    const showScreen = (id) => {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    };
+
+    function syncUI() {
+      document.getElementById("currentLevel").textContent = state.currentLevel;
+      document.getElementById("totalScore").textContent = state.score;
+      document.getElementById("gameLevelBadge").textContent = `المرحلة ${state.currentLevel}`;
+      document.getElementById("gameScoreBadge").textContent = `نقاط: ${state.score}`;
+      document.getElementById("levelsMaxBadge").textContent = `المتاح: ${state.maxUnlocked}/${TOTAL_LEVELS}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncUI();
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById("levelsGrid");
+      grid.innerHTML = "";
+      for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl++) {
+        const tile = document.createElement("button");
+        tile.className = "level-tile";
+        tile.textContent = lvl;
+        if (lvl === state.currentLevel) tile.classList.add("current");
+        if (lvl > state.maxUnlocked) {
+          tile.classList.add("locked");
+          tile.disabled = true;
+        } else {
+          tile.onclick = () => {
+            state.currentLevel = lvl;
+            saveState();
+            showScreen("gameScreen");
+            loadLevel(lvl);
+          };
+        }
+        grid.appendChild(tile);
+      }
+    }
+    function loadLevel(lvl) {
+      const base = stages120[lvl - 1] || stages120[0];
+      currentPuzzle = { ...base, letters: shuffle([...base.word, ...base.extra]) };
+      slotsState = Array([...currentPuzzle.word].length).fill(null);
+      isLocked = false;
+      document.getElementById("categoryTag").textContent = currentPuzzle.category;
+      document.getElementById("visualStage").innerHTML = currentPuzzle.svg;
+      document.getElementById("wordHint").textContent = `تلميح: ${currentPuzzle.hint}`;
+      document.getElementById("statusMsg").textContent = "اختر الحروف (واضغط على أي حرف لإرجاعه دون تحريك البقية)";
+      renderBoard();
+    }
+
+    function returnLetter(slotIdx) {
+      if (isLocked || slotsState[slotIdx] === null) return;
+      slotsState[slotIdx] = null;
+      document.getElementById("statusMsg").textContent = "تم إرجاع الحرف، يمكنك وضع حرف آخر مكانه";
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const slotsRow = document.getElementById("slotsRow");
+      const lettersPool = document.getElementById("lettersPool");
+      slotsRow.innerHTML = "";
+      lettersPool.innerHTML = "";
+
+      const isBoardFull = slotsState.every((val) => val !== null);
+
+      slotsState.forEach((poolIdx, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "letter-slot";
+        if (poolIdx !== null) {
+          slot.textContent = currentPuzzle.letters[poolIdx];
+          slot.classList.add("filled");
+          slot.style.cursor = "pointer";
+          slot.onclick = () => returnLetter(idx);
+        }
+        slotsRow.appendChild(slot);
+      });
+
+      currentPuzzle.letters.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "char-btn";
+        btn.textContent = ch;
+        btn.disabled = isLocked || slotsState.includes(idx) || isBoardFull;
+        btn.onclick = () => onSelectLetter(idx);
+        lettersPool.appendChild(btn);
+      });
+    }
+
+    function onSelectLetter(poolIdx) {
+      if (isLocked || slotsState.includes(poolIdx)) return;
+      const emptyIdx = slotsState.findIndex((val) => val === null);
+      if (emptyIdx === -1) return;
+
+      slotsState[emptyIdx] = poolIdx;
+      renderBoard();
+
+      if (slotsState.every((val) => val !== null)) {
+        const formed = slotsState.map((i) => currentPuzzle.letters[i]).join("");
+        if (formed === currentPuzzle.word) {
+          isLocked = true;
+          state.score += currentPuzzle.reward;
+          if (state.currentLevel < TOTAL_LEVELS) {
+            state.currentLevel += 1;
+            state.maxUnlocked = Math.max(state.maxUnlocked, state.currentLevel);
+          }
+          saveState();
+          document.getElementById("statusMsg").textContent = `أحسنت! +${currentPuzzle.reward} نقطة`;
+          setTimeout(() => loadLevel(state.currentLevel), 900);
+        } else {
+          isLocked = true;
+          document.getElementById("statusMsg").textContent = "الكلمة غير صحيحة، اضغط على الحرف الخطأ لإرجاعه";
+          setTimeout(() => {
+            isLocked = false;
+            renderBoard();
+          }, 600);
+        }
+      }
+    }
+
+    document.getElementById("clearWordBtn").onclick = () => {
+      if (isLocked) return;
+      slotsState = Array([...currentPuzzle.word].length).fill(null);
+      document.getElementById("statusMsg").textContent = "عادت كل الحروف إلى قسم الحروف";
+      renderBoard();
+    };
+
+    document.getElementById("revealLetterBtn").onclick = () => {
+      if (isLocked) return;
+      const target = [...currentPuzzle.word];
+      const emptyIdx = slotsState.findIndex((val, i) => val === null || currentPuzzle.letters[val] !== target[i]);
+      if (emptyIdx === -1) return;
+      if (state.score < 20) {
+        document.getElementById("statusMsg").textContent = "نقاطك غير كافية لكشف حرف (تحتاج 20 نقطة)";
+        return;
+      }
+      if (slotsState[emptyIdx] !== null) {
+        slotsState[emptyIdx] = null;
+      }
+      const idx = currentPuzzle.letters.findIndex((c, i) => c === target[emptyIdx] && !slotsState.includes(i));
+      if (idx !== -1) {
+        state.score -= 20;
+        saveState();
+        slotsState[emptyIdx] = idx;
+        renderBoard();
+        if (slotsState.every((val, i) => val !== null && currentPuzzle.letters[val] === target[i])) {
+          isLocked = true;
+          state.score += currentPuzzle.reward;
+          if (state.currentLevel < TOTAL_LEVELS) {
+            state.currentLevel += 1;
+            state.maxUnlocked = Math.max(state.maxUnlocked, state.currentLevel);
+          }
+          saveState();
+          document.getElementById("statusMsg").textContent = `أحسنت! +${currentPuzzle.reward} نقطة`;
+          setTimeout(() => loadLevel(state.currentLevel), 900);
+        }
+      }
+    };
+
+    document.getElementById("playBtn").onclick = () => { showScreen("gameScreen"); loadLevel(state.currentLevel); };
+    document.getElementById("levelsBtn").onclick = () => { renderLevelsGrid(); showScreen("levelsScreen"); };
+    document.getElementById("backHomeFromGameBtn").onclick = () => { showScreen("homeScreen"); syncUI(); };
+    document.getElementById("backHomeFromLevelsBtn").onclick = () => { showScreen("homeScreen"); syncUI(); };
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("هل تريد إعادة ضبط المرحلة والنقاط إلى البداية؟")) {
+        state = { currentLevel: 1, maxUnlocked: 1, score: 0 };
+        saveState();
+      }
+    };
+
+    syncUI();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.log("SW registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
